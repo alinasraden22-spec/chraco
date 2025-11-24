@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>کڕین و قەرزەکان - بەڕێوەبردنی قوتابخانەی تایبەت</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f4f4;
+    }
+    header {
+      background: #2b7cff;
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    header a {
+      color: #fff;
+      text-decoration: none;
+      font-size: 14px;
+      background: rgba(0,0,0,0.1);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .container {
+      padding: 12px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+    }
+    .card h2 { margin: 0 0 8px 0; }
+
+    label {
+      display:block;
+      margin-bottom:4px;
+      font-size:14px;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      margin-bottom: 8px;
+      font-size: 14px;
+      box-sizing:border-box;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    button {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-primary { background:#2b7cff; color:#fff; }
+    .btn-danger { background:#e74c3c; color:#fff; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: center;
+      padding: 6px;
+      border-bottom: 1px solid #ddd;
+    }
+    th {
+      background: #f0f0f0;
+      position: sticky; top:0;
+      z-index: 1;
+    }
+
+    .summary { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    .summary span {
+      background:#fff;
+      padding:6px 10px;
+      border-radius:8px;
+      box-shadow:0 1px 3px rgba(0,0,0,0.08);
+      font-size:13px;
+    }
+
+    .summary button {
+      margin-right: auto;
+    }
+
+    .tag-out { background:#fdecea; color:#c0392b; padding:2px 6px; border-radius:10px; font-size:11px; }
+    .tag-in  { background:#eafaf1; color:#138d75; padding:2px 6px; border-radius:10px; font-size:11px; }
+
+    @media (max-width:600px){
+      th,td{font-size:11px;padding:4px;}
+      header{font-size:16px;flex-direction:column;align-items:flex-start;gap:6px;}
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>کڕین و قەرزەکان - بەڕێوەبردنی قوتابخانەی تایبەت</div>
+  <a href="index.html">⬅ گەڕانەوە بۆ لاپەڕەی خوێندکاران</a>
+</header>
+
+<div class="container">
+
+  <!-- بودجەی گشتی -->
+  <div class="card">
+    <h2>بودجەی گشتی قوتابخانە</h2>
+    <label>سەرمایەی سەرەتا / بودجە (دینار)</label>
+    <input type="number" id="budgetInput" placeholder="نموونە: 400000000">
+    <button class="btn-primary" id="btnSaveBudget">خەزنکردنی بودجە</button>
+
+    <div class="summary" style="margin-top:10px;">
+      <span id="budgetSummaryBase">سەرمایەی بەڕێوەبەری: 0 دینار</span>
+      <span id="budgetSummaryStudents">کۆی پارەی دراو لەلایەن خوێندکاران: 0 دینار</span>
+      <span id="budgetSummaryTotal">کۆی گشتی بودجە (سەرمایە + خوێندکاران): 0 دینار</span>
+      <span id="budgetSummaryExpenses">کۆی گشتی خەرجی (کڕین): 0 دینار</span>
+      <span id="budgetSummaryRemaining">ماوەی بودجە: 0 دینار</span>
+    </div>
+  </div>
+
+  <!-- کورتەی خوێندکاران -->
+  <div class="card">
+    <h2>کورتەی حیسابەکانی خوێندکاران</h2>
+    <div class="summary">
+      <span id="stSummaryCount">ژمارەی خوێندکاران: 0</span>
+      <span id="stSummaryTotalFees">کۆی گشتی خولی: 0 دینار</span>
+      <span id="stSummaryPaid">کۆی گشتی پارەی دراو: 0 دینار</span>
+      <span id="stSummaryRemaining">کۆی گشتی ماوە: 0 دینار</span>
+      <span id="stSummaryCompleted">خوێندکارانی تەواو پارەیان داوە: 0</span>
+      <span id="stSummaryNotCompleted">خوێندکارانی ماوە پارەیان: 0</span>
+    </div>
+  </div>
+
+  <!-- زیادکردنی کڕین / خەرجی -->
+  <div class="card">
+    <h2>زیادکردنی کڕین / خەرجی</h2>
+
+    <form id="purchaseForm">
+      <label>بەروار</label>
+      <input type="date" id="purchaseDate" required>
+
+      <label>ناوی بابه‌ت</label>
+      <input type="text" id="purchaseItem" placeholder="نموونە: قرطاسیە، چاکسازی..." required>
+
+      <label>بەش / هاوپۆل</label>
+      <input type="text" id="purchaseCategory" placeholder="نموونە: کارەبای، کرێ">
+
+      <label>بڕی پارە (دینار)</label>
+      <input type="number" id="purchaseAmount" required>
+
+      <label>تێبینی</label>
+      <textarea id="purchaseNotes" placeholder="ئێختیاری"></textarea>
+
+      <button class="btn-primary" type="submit">خەزنکردن</button>
+    </form>
+  </div>
+
+  <!-- کورتەی کڕین -->
+  <div class="card">
+    <h2>کورتەی کڕین</h2>
+    <div class="summary">
+      <span id="summaryPurchasesCount">ژمارەی تۆمارەکان: 0</span>
+      <span id="summaryPurchasesTotal">کۆی گشتی کڕین: 0 دینار</span>
+      <button type="button" class="btn-primary" id="btnExportPurchases">
+        هەناردەی داتای کڕین بۆ Excel
+      </button>
+    </div>
+  </div>
+
+  <!-- جدولی کڕین -->
+  <div class="card">
+    <h2>تۆماری کڕین</h2>
+    <div style="max-height:260px;overflow-y:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>بەروار</th>
+            <th>بابەت</th>
+            <th>بەش</th>
+            <th>بڕی پارە</th>
+            <th>تێبینی</th>
+            <th>کردەوەکان</th>
+          </tr>
+        </thead>
+        <tbody id="purchasesTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- قەرزەکان -->
+  <div class="card">
+    <h2>تۆمارکردنی قەرز</h2>
+    <form id="debtForm">
+      <label>بەروار</label>
+      <input type="date" id="debtDate" required>
+
+      <label>ناو / لایەن</label>
+      <input type="text" id="debtName" placeholder="نموونە: کتێبخانە، مامۆستا..." required>
+
+      <label>جۆری قەرز</label>
+      <select id="debtType">
+        <option value="on_school">سەر قوتابخانە (ئێمە قەرزداری)</option>
+        <option value="to_school">بۆ قوتابخانە (ئەوان قەرزدارن بۆ ئێمە)</option>
+      </select>
+
+      <label>بڕی قەرز (دینار)</label>
+      <input type="number" id="debtAmount" required>
+
+      <label>تێبینی</label>
+      <textarea id="debtNotes" placeholder="ئێختیاری"></textarea>
+
+      <button class="btn-primary" type="submit">خەزنکردن</button>
+    </form>
+  </div>
+
+  <!-- کورتەی قەرزەکان -->
+  <div class="card">
+    <h2>کورتەی قەرزەکان</h2>
+    <div class="summary">
+      <span id="summaryDebtsCount">ژمارەی تۆمارەکان: 0</span>
+      <span id="summaryDebtsOn">قەرز سەر قوتابخانە: 0 دینار</span>
+      <span id="summaryDebtsTo">قەرز بۆ قوتابخانە: 0 دینار</span>
+      <span id="summaryDebtsNet">تێکڕا (بۆ قوتابخانە - سەر قوتابخانە): 0 دینار</span>
+      <button type="button" class="btn-primary" id="btnExportDebts">
+        هەناردەی داتای قەرزەکان بۆ Excel
+      </button>
+    </div>
+  </div>
+
+  <!-- جدولی قەرزەکان -->
+  <div class="card">
+    <h2>تۆماری قەرزەکان</h2>
+    <div style="max-height:260px;overflow-y:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>بەروار</th>
+            <th>ناو / لایەن</th>
+            <th>جۆر</th>
+            <th>بڕی قەرز</th>
+            <th>تێبینی</th>
+            <th>کردەوەکان</th>
+          </tr>
+        </thead>
+        <tbody id="debtsTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const PURCHASES_KEY = 'schoolAppPurchases';
+  const DEBTS_KEY = 'schoolAppDebts';
+  const BUDGET_KEY = 'schoolAppTotalBudget';
+  const STUDENTS_KEY = 'schoolAppStudents';
+
+  let purchases = [];
+  let debts = [];
+  let baseBudget = 0;          // سەرمایەی سەرەتا
+  let purchasesTotal = 0;      // کۆی گشتی کڕین
+  let students = [];
+  let studentsTotalPaid = 0;   // کۆی پارەی دراو لەلایەن خوێندکاران
+
+  // بارکردنی داتای کڕین و قەرز
+  function loadData() {
+    try { purchases = JSON.parse(localStorage.getItem(PURCHASES_KEY)) || []; }
+    catch (e) { purchases = []; }
+
+    try { debts = JSON.parse(localStorage.getItem(DEBTS_KEY)) || []; }
+    catch (e) { debts = []; }
+  }
+
+  function savePurchases() {
+    localStorage.setItem(PURCHASES_KEY, JSON.stringify(purchases));
+  }
+  function saveDebts() {
+    localStorage.setItem(DEBTS_KEY, JSON.stringify(debts));
+  }
+
+  // بودجە / سەرمایە
+  function loadBudget() {
+    const v = localStorage.getItem(BUDGET_KEY);
+    baseBudget = v ? (Number(v) || 0) : 0;
+  }
+  function saveBudget() {
+    localStorage.setItem(BUDGET_KEY, String(baseBudget));
+  }
+
+  // بارکردنی خوێندکاران
+  function loadStudents() {
+    try { students = JSON.parse(localStorage.getItem(STUDENTS_KEY)) || []; }
+    catch (e) { students = []; }
+  }
+
+  function calcTotalPaid(student) {
+    return (student.payments || []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+  }
+
+  // کورتەی خوێندکاران + هەژماری کۆی پارەی دراو
+  function renderStudentsSummary() {
+    const countSpan = document.getElementById('stSummaryCount');
+    const totalFeesSpan = document.getElementById('stSummaryTotalFees');
+    const paidSpan = document.getElementById('stSummaryPaid');
+    const remainingSpan = document.getElementById('stSummaryRemaining');
+    const compSpan = document.getElementById('stSummaryCompleted');
+    const notCompSpan = document.getElementById('stSummaryNotCompleted');
+
+    const totalStudents = students.length;
+    let totalFees = 0;
+    let totalPaid = 0;
+    let completed = 0;
+    let notCompleted = 0;
+
+    students.forEach(function(s) {
+      const fee = Number(s.totalFee) || 0;
+      const paid = calcTotalPaid(s);
+      const rem = fee - paid;
+
+      totalFees += fee;
+      totalPaid += paid;
+      if (rem <= 0) completed++;
+      else notCompleted++;
+    });
+
+    const totalRemaining = totalFees - totalPaid;
+
+    studentsTotalPaid = totalPaid; // بۆ بودجە
+
+    countSpan.textContent = 'ژمارەی خوێندکاران: ' + totalStudents;
+    totalFeesSpan.textContent = 'کۆی گشتی خولی: ' + totalFees.toLocaleString() + ' دینار';
+    paidSpan.textContent = 'کۆی گشتی پارەی دراو: ' + totalPaid.toLocaleString() + ' دینار';
+    remainingSpan.textContent = 'کۆی گشتی ماوە: ' + totalRemaining.toLocaleString() + ' دینار';
+    compSpan.textContent = 'خوێندکارانی تەواو پارەیان داوە: ' + completed;
+    notCompSpan.textContent = 'خوێندکارانی ماوە پارەیان: ' + notCompleted;
+
+    renderBudgetSummary();
+  }
+
+  // کورتەی بودجە: سەرمایە + پارەی خوێندکاران - کڕین
+  function renderBudgetSummary() {
+    const baseSpan = document.getElementById('budgetSummaryBase');
+    const stSpan = document.getElementById('budgetSummaryStudents');
+    const totalSpan = document.getElementById('budgetSummaryTotal');
+    const expSpan = document.getElementById('budgetSummaryExpenses');
+    const remSpan = document.getElementById('budgetSummaryRemaining');
+
+    const effectiveBudget = baseBudget + studentsTotalPaid;
+
+    baseSpan.textContent = 'سەرمایەی بەڕێوەبەری: ' + baseBudget.toLocaleString() + ' دینار';
+    stSpan.textContent = 'کۆی پارەی دراو لەلایەن خوێندکاران: ' + studentsTotalPaid.toLocaleString() + ' دینار';
+    totalSpan.textContent = 'کۆی گشتی بودجە (سەرمایە + خوێندکاران): ' + effectiveBudget.toLocaleString() + ' دینار';
+
+    expSpan.textContent = 'کۆی گشتی خەرجی (کڕین): ' + purchasesTotal.toLocaleString() + ' دینار';
+
+    const remaining = effectiveBudget - purchasesTotal;
+    remSpan.textContent = 'ماوەی بودجە: ' + (remaining < 0 ? 0 : remaining).toLocaleString() + ' دینار';
+  }
+
+  // کڕین
+  function renderPurchases() {
+    const tbody = document.getElementById('purchasesTableBody');
+    tbody.innerHTML = '';
+
+    let total = 0;
+    purchases.forEach((p, index) => {
+      const amount = Number(p.amount) || 0;
+      total += amount;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td>' + (index + 1) + '</td>' +
+        '<td>' + (p.date || '') + '</td>' +
+        '<td>' + (p.item || '') + '</td>' +
+        '<td>' + (p.category || '') + '</td>' +
+        '<td>' + amount.toLocaleString() + '</td>' +
+        '<td>' + (p.notes || '') + '</td>' +
+        '<td><button class="btn-danger" data-type="purchase" data-index="' + index + '">سڕینەوە</button></td>';
+      tbody.appendChild(tr);
+    });
+
+    purchasesTotal = total;
+
+    document.getElementById('summaryPurchasesCount').textContent =
+      'ژمارەی تۆمارەکان: ' + purchases.length;
+    document.getElementById('summaryPurchasesTotal').textContent =
+      'کۆی گشتی کڕین: ' + total.toLocaleString() + ' دینار';
+
+    renderBudgetSummary();
+  }
+
+  function addPurchase(e) {
+    e.preventDefault();
+    const date = document.getElementById('purchaseDate').value;
+    const item = document.getElementById('purchaseItem').value.trim();
+    const category = document.getElementById('purchaseCategory').value.trim();
+    const amount = Number(document.getElementById('purchaseAmount').value) || 0;
+    const notes = document.getElementById('purchaseNotes').value.trim();
+
+    if (!date || !item || !amount) {
+      alert('تکایە بەروار، ناوی بابەت و بڕی پارە تۆمار بکە.');
+      return;
+    }
+
+    purchases.push({ date: date, item: item, category: category, amount: amount, notes: notes });
+    savePurchases();
+    document.getElementById('purchaseForm').reset();
+    document.getElementById('purchaseDate').valueAsDate = new Date();
+    renderPurchases();
+  }
+
+  // قەرزەکان
+  function renderDebts() {
+    const tbody = document.getElementById('debtsTableBody');
+    tbody.innerHTML = '';
+
+    let totalOn = 0;
+    let totalTo = 0;
+
+    debts.forEach((d, index) => {
+      const amount = Number(d.amount) || 0;
+      if (d.type === 'on_school') totalOn += amount;
+      else totalTo += amount;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td>' + (index + 1) + '</td>' +
+        '<td>' + (d.date || '') + '</td>' +
+        '<td>' + (d.name || '') + '</td>' +
+        '<td>' +
+          '<span class="' + (d.type === 'on_school' ? 'tag-out' : 'tag-in') + '">' +
+            (d.type === 'on_school' ? 'سەر قوتابخانە' : 'بۆ قوتابخانە') +
+          '</span>' +
+        '</td>' +
+        '<td>' + amount.toLocaleString() + '</td>' +
+        '<td>' + (d.notes || '') + '</td>' +
+        '<td><button class="btn-danger" data-type="debt" data-index="' + index + '">سڕینەوە</button></td>';
+      tbody.appendChild(tr);
+    });
+
+    const net = totalTo - totalOn;
+
+    document.getElementById('summaryDebtsCount').textContent =
+      'ژمارەی تۆمارەکان: ' + debts.length;
+    document.getElementById('summaryDebtsOn').textContent =
+      'قەرز سەر قوتابخانە: ' + totalOn.toLocaleString() + ' دینار';
+    document.getElementById('summaryDebtsTo').textContent =
+      'قەرز بۆ قوتابخانە: ' + totalTo.toLocaleString() + ' دینار';
+    document.getElementById('summaryDebtsNet').textContent =
+      'تێکڕا (بۆ قوتابخانە - سەر قوتابخانە): ' + net.toLocaleString() + ' دینار';
+  }
+
+  function addDebt(e) {
+    e.preventDefault();
+    const date = document.getElementById('debtDate').value;
+    const name = document.getElementById('debtName').value.trim();
+    const type = document.getElementById('debtType').value;
+    const amount = Number(document.getElementById('debtAmount').value) || 0;
+    const notes = document.getElementById('debtNotes').value.trim();
+
+    if (!date || !name || !amount) {
+      alert('تکایە بەروار، ناو و بڕی قەرز بنوسە.');
+      return;
+    }
+
+    debts.push({ date: date, name: name, type: type, amount: amount, notes: notes });
+    saveDebts();
+    document.getElementById('debtForm').reset();
+    document.getElementById('debtDate').valueAsDate = new Date();
+    renderDebts();
+  }
+
+  function handleTableClick(e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const type = btn.getAttribute('data-type');
+    const index = Number(btn.getAttribute('data-index'));
+    if (Number.isNaN(index)) return;
+
+    if (!confirm('دڵنیایت لە سڕینەوە؟')) return;
+
+    if (type === 'purchase') {
+      purchases.splice(index, 1);
+      savePurchases();
+      renderPurchases();
+    } else if (type === 'debt') {
+      debts.splice(index, 1);
+      saveDebts();
+      renderDebts();
+    }
+  }
+
+  // هەناردەی داتای کڕین بۆ CSV
+  function exportPurchasesToExcel() {
+    if (!purchases || purchases.length === 0) {
+      alert('هیچ داتای کڕین بوونی نییە بۆ هەناردن.');
+      return;
+    }
+
+    const headers = [
+      'بەروار',
+      'بابەت',
+      'بەش',
+      'بڕی پارە',
+      'تێبینی'
+    ];
+
+    const rows = purchases.map(p => [
+      p.date || '',
+      (p.item || '').replace(/,/g, ' '),
+      (p.category || '').replace(/,/g, ' '),
+      Number(p.amount) || 0,
+      (p.notes || '').replace(/,/g, ' ')
+    ]);
+
+    let csvContent = '';
+    csvContent += headers.join(',') + '\n';
+    rows.forEach(row => {
+      csvContent += row.join(',') + '\n';
+    });
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'purchases-data.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // هەناردەی داتای قەرزەکان بۆ CSV
+  function exportDebtsToExcel() {
+    if (!debts || debts.length === 0) {
+      alert('هیچ داتای قەرز بوونی نییە بۆ هەناردن.');
+      return;
+    }
+
+    const headers = [
+      'بەروار',
+      'ناو / لایەن',
+      'جۆری قەرز',
+      'بڕی قەرز',
+      'تێبینی'
+    ];
+
+    const rows = debts.map(d => [
+      d.date || '',
+      (d.name || '').replace(/,/g, ' '),
+      d.type === 'on_school' ? 'سەر قوتابخانە' : 'بۆ قوتابخانە',
+      Number(d.amount) || 0,
+      (d.notes || '').replace(/,/g, ' ')
+    ]);
+
+    let csvContent = '';
+    csvContent += headers.join(',') + '\n';
+    rows.forEach(row => {
+      csvContent += row.join(',') + '\n';
+    });
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'debts-data.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    loadData();
+    loadBudget();
+    loadStudents();
+
+    // بەرواری ئەمڕۆ
+    var today = new Date();
+    document.getElementById('purchaseDate').valueAsDate = today;
+    document.getElementById('debtDate').valueAsDate = today;
+
+    // نیشاندانی سەرمایە ئەگەر هەیە
+    var budgetInput = document.getElementById('budgetInput');
+    if (baseBudget > 0) budgetInput.value = baseBudget;
+
+    renderPurchases();
+    renderDebts();
+    renderStudentsSummary();
+
+    document.getElementById('purchaseForm').addEventListener('submit', addPurchase);
+    document.getElementById('debtForm').addEventListener('submit', addDebt);
+    document.getElementById('purchasesTableBody').addEventListener('click', handleTableClick);
+    document.getElementById('debtsTableBody').addEventListener('click', handleTableClick);
+
+    document.getElementById('btnSaveBudget').addEventListener('click', function () {
+      var val = Number(document.getElementById('budgetInput').value) || 0;
+      if (!val) {
+        var ok = confirm('هیچ بڕێکی درووست تۆمار نەکرا، بودجە دەبێتە 0. دڵنیایت؟');
+        if (!ok) return;
+      }
+      baseBudget = val;
+      saveBudget();
+      renderBudgetSummary();
+      alert('بودجە / سەرمایە خەزن کرا.');
+    });
+
+    document.getElementById('btnExportPurchases').addEventListener('click', exportPurchasesToExcel);
+    document.getElementById('btnExportDebts').addEventListener('click', exportDebtsToExcel);
+  });
+</script>
+
+</body>
+</html>

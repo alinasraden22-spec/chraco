@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>بەڕێوەبردنی حیسابەکانی قوتابخانەی تایبەت - خوێندکاران</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f4f4;
+    }
+
+    /* خلفية اللوجو watermark */
+    .logo-bg {
+      position: fixed;
+      inset: 0;
+      background-image: url("logo.jpg");
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-size: 320px;
+      opacity: 0.10;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    header {
+      background: #2b7cff;
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 18px;
+      font-weight: bold;
+      gap: 8px;
+    }
+
+    header a {
+      color: #fff;
+      text-decoration: none;
+      font-size: 14px;
+      background: rgba(0,0,0,0.1);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    header .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .container {
+      padding: 12px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+
+    button {
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: #2b7cff;
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #eee;
+      color: #333;
+    }
+
+    .btn-danger {
+      background: #e74c3c;
+      color: #fff;
+    }
+
+    .btn-small {
+      padding: 4px 8px;
+      font-size: 12px;
+      margin-left: 4px;
+      margin-right: 4px;
+      margin-top: 4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 6px;
+      border-bottom: 1px solid #ddd;
+      text-align: center;
+    }
+
+    th {
+      background: #f0f0f0;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .status-paid {
+      color: #1e8449;
+      font-weight: bold;
+    }
+
+    .status-notpaid {
+      color: #c0392b;
+      font-weight: bold;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-size: 11px;
+      margin: 2px;
+      background: #eee;
+    }
+
+    .payments-list {
+      text-align: right;
+      font-size: 11px;
+      max-height: 70px;
+      overflow-y: auto;
+    }
+
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .top-row > * {
+      flex: 1 1 140px;
+    }
+
+    .summary {
+      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .summary span {
+      background: #fff;
+      border-radius: 8px;
+      padding: 6px 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .summary button {
+      margin-right: auto;
+    }
+
+    /* أسماء المسددين / الباقي */
+    .summary-names {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+    .summary-names > div {
+      flex: 1 1 220px;
+      background: #fafafa;
+      border-radius: 8px;
+      padding: 6px 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .names-list {
+      margin-top: 4px;
+    }
+
+    /* ✅ فلاتر البحث داخل كورتە */
+    .summary-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      border-top: 1px solid #eee;
+      padding-top: 8px;
+    }
+    .summary-filters > div {
+      flex: 1 1 220px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+
+    .modal {
+      background: #fff;
+      padding: 14px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 400px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    .modal h3 {
+      margin-top: 0;
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    #paymentRemainingInfo {
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .inline-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .inline-row input {
+      margin-bottom: 0;
+      flex: 1;
+    }
+
+    .inline-row button {
+      margin-bottom: 0;
+      white-space: nowrap;
+    }
+
+    /* ✅ پەنجەرەی چوونەژوورەوە */
+    .login-screen {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #2b7cff33, #ffffff);
+      z-index: 1000;
+      padding: 16px;
+    }
+
+    .login-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px;
+      max-width: 360px;
+      width: 100%;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      text-align: center;
+    }
+
+    .login-card h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    .login-card p {
+      margin: 0 0 10px;
+      font-size: 13px;
+      color: #555;
+    }
+
+    .login-error {
+      font-size: 12px;
+      color: #e74c3c;
+      min-height: 16px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 600px) {
+      th, td {
+        font-size: 11px;
+        padding: 4px;
+      }
+      header {
+        font-size: 16px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+      .summary-names,
+      .summary-filters {
+        flex-direction: column;
+      }
+    }
+
+    @media print {
+      header a,
+      #studentForm,
+      #searchInput,
+      #filterStatus,
+      #filterClass,
+      button {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+      }
+      .logo-bg {
+        opacity: 0.05;
+      }
+      .card {
+        box-shadow: none;
+        border: 1px solid #ccc;
+      }
+      th {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ✅ پەنجەرەی چوونەژوورەوە بە کۆد -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <h2>چوونەژوورەوە بۆ سیستەمی قوتابخانە</h2>
+    <p>تکایە کۆدی تایبەت بنوسە بۆ چوونەژوورەوە.</p>
+    <input type="password" id="loginCode" placeholder="کۆدی چوونەژوورەوە" autocomplete="off">
+    <button id="btnLogin" class="btn-primary" style="width:100%; margin-top:6px;">
+      چوونەژوورەوە
+    </button>
+    <div id="loginError" class="login-error"></div>
+  </div>
+</div>
+
+<!-- ✅ هەموو ئەم سیستەمە ناوخوارەوە لە دوای چوونەژوورەوە دەبینرێت -->
+<div id="appContainer" style="display:none;">
+
+  <div class="logo-bg"></div>
+
+  <header>
+    <div>بەڕێوەبردنی حیسابەکانی قوتابخانەی تایبەت - خوێندکاران</div>
+    <div class="header-actions">
+      <a href="accounts.html">کڕین و قەرزەکان ➜</a>
+      <button type="button" class="btn-secondary" id="btnLogout">چوونە دەرەوە</button>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- إضافة طالب جديد -->
+    <div class="card">
+      <h2>زیادکردنی خوێندکاری نوێ</h2>
+      <form id="studentForm">
+        <div class="top-row">
+          <div>
+            <label>ناوی خوێندکار (هەڵبژاردن لە لیستەوە)</label>
+            <select id="studentNameSelect">
+              <option value="">ناوی خوێندکار هەڵبژێرە لە لیستەکەوە</option>
+            </select>
+
+            <input type="text" id="studentName" placeholder="ناوی خوێندکار بنوسە" style="display:none; margin-top:4px;">
+
+            <label style="margin-top:6px;">زیادکردنی ناوی نوێ بۆ لیستەکە</label>
+            <div class="inline-row">
+              <input type="text" id="newNameInput" placeholder="ناوی نوێ بنوسە">
+              <button type="button" class="btn-secondary" id="btnAddNewName">زیادکردن</button>
+            </div>
+          </div>
+
+          <div>
+            <label>پۆل / قۆناغ</label>
+            <input type="text" id="studentClass" placeholder="نموونە: پێنجەم زانستی یان A / B / C">
+          </div>
+        </div>
+
+        <div class="top-row">
+          <div>
+            <label>ناوی باوک / خێزان</label>
+            <input type="text" id="parentName">
+          </div>
+          <div>
+            <label>ژمارەی تەلەفون</label>
+            <input type="tel" id="phone">
+          </div>
+        </div>
+
+        <div class="top-row">
+          <div>
+            <label>کۆی گشتی پارە (دینار)</label>
+            <input type="number" id="totalFee" value="1000000" required>
+          </div>
+          <div>
+            <label>ژمارەی قسەتەکان</label>
+            <input type="number" id="installments" value="4" required>
+          </div>
+        </div>
+
+        <p id="installmentInfo" style="margin:4px 0 8px;font-size:13px;font-weight:bold;color:#2b7cff;">
+          بڕی هەر قسەت: ــ
+        </p>
+
+        <button type="submit" class="btn-primary">خەزنکردنی خوێندکار</button>
+      </form>
+    </div>
+
+    <!-- ملخص الحسابات -->
+    <div class="card">
+      <h2>کورتەی حیسابەکانی خوێندکاران</h2>
+      <div class="summary">
+        <span id="summaryStudents">خوێندکاران: 0</span>
+        <span id="summaryTotalFees">کۆی گشتی خولی: 0</span>
+        <span id="summaryPaid">کۆی گشتی پارەی دراو: 0</span>
+        <span id="summaryRemaining">کۆی گشتی ماوە: 0</span>
+        <span id="summaryCompleted">خوێندکارانی تەواو پارەیان داوە: 0</span>
+        <span id="summaryNotCompleted">خوێندکارانی ماوە پارەیان: 0</span>
+        <button type="button" class="btn-primary" id="btnExportExcel">
+          هەناردەی داتای خوێندکاران بۆ Excel
+        </button>
+        <button type="button" class="btn-primary" id="btnPrintStudents">
+          چاپکردنی ڕاپۆرتی خوێندکاران
+        </button>
+      </div>
+
+      <!-- ✅ فلاتر بحث + صف ABC داخل الكورتە -->
+      <div class="summary-filters">
+        <div>
+          <label>گەڕان بە ناو (لە کورتەدا)</label>
+          <input type="text" id="summarySearchInput" placeholder="ناوی خوێندکار بنوسە">
+        </div>
+        <div>
+          <label>پۆل / قۆناغ (A / B / C)</label>
+          <select id="summaryClassFilter">
+            <option value="all">هەموو پۆلەکان</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- تقسيم الأسماء -->
+      <div class="summary-names">
+        <div>
+          <strong>خوێندکارانی تەواو پارەیان داوە:</strong>
+          <div id="summaryCompletedNames" class="names-list"></div>
+        </div>
+        <div>
+          <strong>خوێندکارانی ماوە پارەیان:</strong>
+          <div id="summaryNotCompletedNames" class="names-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- قائمة الطلاب -->
+    <div class="card">
+      <div class="top-row">
+        <h2 style="flex: 1 1 100%;">لیستی خوێندکاران</h2>
+        <div>
+          <label>گەڕان بە ناو</label>
+          <input type="text" id="searchInput" placeholder="بەشێک لە ناوی خوێندکار بنوسە">
+        </div>
+        <div>
+          <label>فلتەرکردن بە دۆخ</label>
+          <select id="filterStatus">
+            <option value="all">هەموو</option>
+            <option value="completed">تەواو پارەی داوە</option>
+            <option value="not_completed">ماوە پارەی</option>
+          </select>
+        </div>
+        <div>
+          <label>فلتەرکردن بە پۆل</label>
+          <select id="filterClass">
+            <option value="all">هەموو پۆلەکان</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto; max-height: 400px;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>ناوی خوێندکار</th>
+              <th>پۆل</th>
+              <th>باوک / خێزان</th>
+              <th>ژمارەی تەلەفون</th>
+              <th>کۆی گشتی</th>
+              <th>پارەی دراو</th>
+              <th>ماوە</th>
+              <th>دۆخ</th>
+              <th>قسەتەکان</th>
+              <th>کردەوەکان</th>
+            </tr>
+          </thead>
+          <tbody id="studentsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- نافذة إضافة دفعة -->
+  <div class="modal-backdrop" id="paymentModalBackdrop">
+    <div class="modal">
+      <h3>زیادکردنی قسەت بۆ خوێندکار</h3>
+      <div id="paymentStudentName" style="font-size: 14px; margin-bottom: 6px;"></div>
+      <label>بڕی پارە (دینار)</label>
+      <input type="text" id="paymentAmount" placeholder="نموونە: 250 یان 250000 یان ٢٥٠">
+      <label>بەروار</label>
+      <input type="date" id="paymentDate">
+      <div id="paymentRemainingInfo"></div>
+      <div class="modal-buttons">
+        <button class="btn-secondary" id="btnCancelPayment">ڕەتکردنەوە</button>
+        <button class="btn-primary" id="btnSavePayment">خەزنکردنی قسەت</button>
+      </div>
+    </div>
+  </div>
+
+</div> <!-- ✅ کۆتایی appContainer -->
+
+<script>
+  const STORAGE_KEY = 'schoolAppStudents';
+  const EXTRA_NAMES_KEY = 'schoolAppExtraNames';
+
+  // ✅ کلیلەکانی چوونەژوورەوە
+  const LOGIN_KEY = 'schoolAppIsLoggedIn';
+  const ACCESS_CODE = '1234'; // 🔑 لێرە دەتوانیت کۆدی چوونەژوورەوە بگۆڕیت
+
+  let students = [];
+  let extraNames = [];
+  let currentPaymentStudentId = null;
+
+  const predefinedNames = [
+    'ئه‌حمه‌د','عه‌لی','حسه‌ین','مه‌حمه‌د','زه‌هرا',
+    'فه‌اطمه','ڕوقیه','مهنه‌د','حه‌یدەر','مه‌ریه‌م'
+  ];
+
+  function loadStudents() {
+    try {
+      students = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    } catch {
+      students = [];
+    }
+  }
+
+  function saveStudents() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+  }
+
+  function loadExtraNames() {
+    try {
+      extraNames = JSON.parse(localStorage.getItem(EXTRA_NAMES_KEY)) || [];
+    } catch {
+      extraNames = [];
+    }
+  }
+
+  function saveExtraNames() {
+    localStorage.setItem(EXTRA_NAMES_KEY, JSON.stringify(extraNames));
+  }
+
+  function calcTotalPaid(student) {
+    return (student.payments || []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+  }
+
+  function parseAmountInput(value) {
+    if (!value) return 0;
+    const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+    const englishDigits = '0123456789';
+    const normalized = value.toString().replace(/[٠-٩]/g, d => {
+      const idx = arabicDigits.indexOf(d);
+      return idx === -1 ? '' : englishDigits[idx];
+    });
+    const digitsOnly = normalized.replace(/[^0-9]/g, '');
+    if (!digitsOnly) return 0;
+    let num = Number(digitsOnly) || 0;
+    if (num > 0 && num < 10000) num *= 1000;
+    return num;
+  }
+
+  // ✅ شۆوی کردن / شاردنەوەی سیستەم لەپێناوی چوونەژوورەوە
+  function showApp() {
+    const loginScreen = document.getElementById('loginScreen');
+    const appContainer = document.getElementById('appContainer');
+    if (loginScreen) loginScreen.style.display = 'none';
+    if (appContainer) appContainer.style.display = 'block';
+  }
+
+  function showLogin() {
+    const loginScreen = document.getElementById('loginScreen');
+    const appContainer = document.getElementById('appContainer');
+    if (appContainer) appContainer.style.display = 'none';
+    if (loginScreen) {
+      loginScreen.style.display = 'flex';
+      const codeInput = document.getElementById('loginCode');
+      if (codeInput) codeInput.focus();
+    }
+  }
+
+  function setupLogin() {
+    const isLoggedIn = localStorage.getItem(LOGIN_KEY) === '1';
+    if (isLoggedIn) {
+      showApp();
+    } else {
+      showLogin();
+    }
+
+    const loginBtn = document.getElementById('btnLogin');
+    const codeInput = document.getElementById('loginCode');
+    const errorEl = document.getElementById('loginError');
+    const logoutBtn = document.getElementById('btnLogout');
+
+    function handleLogin() {
+      const code = (codeInput.value || '').trim();
+      if (code === ACCESS_CODE) {
+        localStorage.setItem(LOGIN_KEY, '1');
+        codeInput.value = '';
+        if (errorEl) errorEl.textContent = '';
+        showApp();
+      } else {
+        if (errorEl) errorEl.textContent = 'کۆدی نەڕاستە، تکایە دوبارە هەوڵ بدە.';
+      }
+    }
+
+    if (loginBtn) {
+      loginBtn.addEventListener('click', handleLogin);
+    }
+    if (codeInput) {
+      codeInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          handleLogin();
+        }
+      });
+    }
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', () => {
+        localStorage.removeItem(LOGIN_KEY);
+        showLogin();
+      });
+    }
+  }
+
+  // ملخص + أسماء المسددين وغير المسددين
+  function renderSummary() {
+    const totalStudents = students.length;
+    let totalFees = 0;
+    let totalPaid = 0;
+    let completed = 0;
+    let notCompleted = 0;
+
+    const completedNames = [];
+    const notCompletedNames = [];
+
+    // نراعي الفلاتر الحالية (بحث + صف + حالة)
+    const search = document.getElementById('searchInput').value.trim().toLowerCase();
+    const filterStatus = document.getElementById('filterStatus').value;
+    const classFilter = document.getElementById('filterClass').value;
+
+    students.forEach(s => {
+      const paid = calcTotalPaid(s);
+      const fee = Number(s.totalFee) || 0;
+      const remaining = fee - paid;
+      const status = remaining <= 0 ? 'completed' : 'not_completed';
+
+      const stClass = (s.class || '').trim();
+
+      if (filterStatus === 'completed' && status !== 'completed') return;
+      if (filterStatus === 'not_completed' && status !== 'not_completed') return;
+      if (classFilter !== 'all' && stClass !== classFilter) return;
+      if (search && !s.name.toLowerCase().includes(search)) return;
+
+      totalFees += fee;
+      totalPaid += paid;
+
+      if (remaining <= 0) {
+        completed++;
+        completedNames.push(s.name);
+      } else {
+        notCompleted++;
+        notCompletedNames.push(s.name);
+      }
+    });
+
+    const totalRemaining = totalFees - totalPaid;
+
+    document.getElementById('summaryStudents').textContent =
+      'خوێندکاران (بەپێی فلتەر): ' + (completed + notCompleted);
+    document.getElementById('summaryTotalFees').textContent =
+      'کۆی گشتی خولی: ' + totalFees.toLocaleString() + ' دینار';
+    document.getElementById('summaryPaid').textContent =
+      'کۆی گشتی پارەی دراو: ' + totalPaid.toLocaleString() + ' دینار';
+    document.getElementById('summaryRemaining').textContent =
+      'کۆی گشتی ماوە: ' + totalRemaining.toLocaleString() + ' دینار';
+    document.getElementById('summaryCompleted').textContent =
+      'خوێندکارانی تەواو پارەیان داوە: ' + completed;
+    document.getElementById('summaryNotCompleted').textContent =
+      'خوێندکارانی ماوە پارەیان: ' + notCompleted;
+
+    const compDiv = document.getElementById('summaryCompletedNames');
+    if (completedNames.length) {
+      compDiv.innerHTML = completedNames
+        .map(n => `<span class="badge">${n}</span>`)
+        .join('');
+    } else {
+      compDiv.innerHTML = '<span class="badge">هیچ خوێندکارێک تەواو پارەی نەداوە</span>';
+    }
+
+    const notCompDiv = document.getElementById('summaryNotCompletedNames');
+    if (notCompletedNames.length) {
+      notCompDiv.innerHTML = notCompletedNames
+        .map(n => `<span class="badge">${n}</span>`)
+        .join('');
+    } else {
+      notCompDiv.innerHTML = '<span class="badge">هەموو خوێندکاران تەواو پارەیان داوە</span>';
+    }
+  }
+
+  function renderStudentsTable() {
+    const tbody = document.getElementById('studentsTableBody');
+    tbody.innerHTML = '';
+
+    const search = document.getElementById('searchInput').value.trim().toLowerCase();
+    const filter = document.getElementById('filterStatus').value;
+    const classSelect = document.getElementById('filterClass');
+    const classFilter = classSelect ? classSelect.value : 'all';
+
+    students.forEach((student, index) => {
+      const paid = calcTotalPaid(student);
+      const remaining = (Number(student.totalFee) || 0) - paid;
+      const status = remaining <= 0 ? 'completed' : 'not_completed';
+
+      if (filter === 'completed' && status !== 'completed') return;
+      if (filter === 'not_completed' && status !== 'not_completed') return;
+
+      if (search && !student.name.toLowerCase().includes(search)) return;
+
+      const stClass = (student.class || '').trim();
+      if (classFilter !== 'all' && stClass !== classFilter) return;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${index + 1}</td>
+        <td>${student.name}</td>
+        <td>${stClass}</td>
+        <td>${student.parentName || ''}</td>
+        <td>${student.phone || ''}</td>
+        <td>${Number(student.totalFee).toLocaleString()}<br><span class="badge">${student.installments} قسەت</span></td>
+        <td>${paid.toLocaleString()}</td>
+        <td>${remaining <= 0 ? 0 : remaining.toLocaleString()}</td>
+        <td class="${status === 'completed' ? 'status-paid' : 'status-notpaid'}">
+          ${status === 'completed' ? 'تەواو پارەی داوە' : 'ماوە پارەی'}
+        </td>
+        <td class="payments-list">
+          ${
+            (student.payments || []).length === 0
+              ? '<span class="badge">تا ئێستا قسەت نییە</span>'
+              : student.payments.map(p =>
+                  `<div>📅 ${p.date || ''} — ${Number(p.amount).toLocaleString()} دینار</div>`
+                ).join('')
+          }
+        </td>
+        <td>
+          <button class="btn-primary btn-small" data-action="add-payment" data-id="${student.id}">زیادکردنی قسەت</button>
+          <button class="btn-danger btn-small" data-action="delete-student" data-id="${student.id}">سڕینەوە</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    renderSummary();
+  }
+
+  // تحديث خيارات الصف A/B/C في كلا الفلترين (الكورتە + قائمة الطلاب)
+  function updateClassFilterOptions() {
+    const mainSelect = document.getElementById('filterClass');
+    const summarySelect = document.getElementById('summaryClassFilter');
+    const selects = [mainSelect, summarySelect].filter(Boolean);
+
+    const classesSet = new Set();
+    students.forEach(s => {
+      const c = (s.class || '').trim();
+      if (c) classesSet.add(c);
+    });
+    const classes = Array.from(classesSet).sort();
+
+    selects.forEach(select => {
+      const prev = select.value;
+      select.innerHTML = '<option value="all">هەموو پۆلەکان</option>';
+      classes.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        select.appendChild(opt);
+      });
+      if (classes.includes(prev)) {
+        select.value = prev;
+      } else {
+        select.value = 'all';
+      }
+    });
+  }
+
+  function updateInstallmentInfo() {
+    const total = Number(document.getElementById('totalFee').value) || 0;
+    const inst  = Number(document.getElementById('installments').value) || 0;
+    const infoEl = document.getElementById('installmentInfo');
+    if (!infoEl) return;
+
+    if (total > 0 && inst > 0) {
+      const per = Math.round(total / inst);
+      infoEl.textContent = 'بڕی هەر قسەت نزیکەی: ' + per.toLocaleString() + ' دینار';
+    } else {
+      infoEl.textContent = 'بڕی هەر قسەت: ــ';
+    }
+  }
+
+  function addStudent(e) {
+    e.preventDefault();
+    const select = document.getElementById('studentNameSelect');
+    const manualInput = document.getElementById('studentName');
+
+    let name = '';
+    if (select.value === '__manual__') {
+      name = manualInput.value.trim();
+    } else {
+      name = (select.value || '').trim();
+    }
+
+    if (!name) {
+      alert('تکایە ناوی خوێندکار هەڵبژێرە یان ناوی نوێ بنوسە.');
+      return;
+    }
+
+    const studentClass = document.getElementById('studentClass').value.trim();
+    const parentName = document.getElementById('parentName').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const totalFee = Number(document.getElementById('totalFee').value) || 0;
+    const installments = Number(document.getElementById('installments').value) || 1;
+
+    const newStudent = {
+      id: Date.now().toString(),
+      name,
+      class: studentClass,
+      parentName,
+      phone,
+      totalFee,
+      installments,
+      payments: []
+    };
+
+    students.push(newStudent);
+    saveStudents();
+
+    document.getElementById('studentForm').reset();
+    document.getElementById('totalFee').value = 1000000;
+    document.getElementById('installments').value = 4;
+    document.getElementById('studentName').style.display = 'none';
+    updateInstallmentInfo();
+    updateClassFilterOptions();
+    renderStudentsTable();
+  }
+
+  function deleteStudent(id) {
+    if (!confirm('دڵنیایت لە سڕینەوەی ئەم خوێندکارە؟')) return;
+    students = students.filter(s => s.id !== id);
+    saveStudents();
+    updateClassFilterOptions();
+    renderStudentsTable();
+  }
+
+  function openPaymentModal(studentId) {
+    currentPaymentStudentId = studentId;
+    const student = students.find(s => s.id === studentId);
+    if (!student) return;
+
+    const paidSoFar = calcTotalPaid(student);
+    const remainingBefore = (Number(student.totalFee) || 0) - paidSoFar;
+
+    document.getElementById('paymentStudentName').textContent =
+      'خوێندکار: ' + student.name +
+      ' | کۆی پارە: ' + Number(student.totalFee).toLocaleString() + ' دینار' +
+      ' | ماوەی ئێستا: ' + (remainingBefore < 0 ? 0 : remainingBefore).toLocaleString() + ' دینار';
+
+    document.getElementById('paymentAmount').value = '';
+    document.getElementById('paymentDate').valueAsDate = new Date();
+    document.getElementById('paymentRemainingInfo').textContent = 'بڕی قسەت بنوسە تا ماوە پاش دا دانەوە پیشاندەرت بکرێت.';
+
+    document.getElementById('paymentModalBackdrop').style.display = 'flex';
+  }
+
+  function closePaymentModal() {
+    currentPaymentStudentId = null;
+    document.getElementById('paymentAmount').value = '';
+    document.getElementById('paymentDate').value = '';
+    document.getElementById('paymentRemainingInfo').textContent = '';
+    document.getElementById('paymentModalBackdrop').style.display = 'none';
+  }
+
+  function updatePaymentRemainingPreview() {
+    const info = document.getElementById('paymentRemainingInfo');
+    info.textContent = '';
+    info.style.color = '#1e8449';
+
+    if (!currentPaymentStudentId) return;
+    const student = students.find(s => s.id === currentPaymentStudentId);
+    if (!student) return;
+
+    const paidSoFar = calcTotalPaid(student);
+    const totalFee = Number(student.totalFee) || 0;
+    const amountRaw = document.getElementById('paymentAmount').value;
+    const amount = parseAmountInput(amountRaw);
+    const remainingBefore = totalFee - paidSoFar;
+
+    if (!amount) {
+      info.textContent = 'ماوەی ئێستا پێش ئەم قسەتە: ' +
+        (remainingBefore < 0 ? 0 : remainingBefore).toLocaleString() + ' دینار';
+      return;
+    }
+
+    const remainingAfter = totalFee - (paidSoFar + amount);
+
+    if (remainingAfter < 0) {
+      info.style.color = '#c0392b';
+      info.textContent = 'ئاگاداری: ئەم بڕە لە ماوە زیاترە! ماوەی ئێستا نزیکەی: ' +
+        (remainingBefore < 0 ? 0 : remainingBefore).toLocaleString() + ' دینار';
+    } else {
+      info.style.color = '#1e8449';
+      info.textContent = 'ماوە پاش ئەم قسەتە: ' + remainingAfter.toLocaleString() + ' دینار';
+    }
+  }
+
+  function savePayment() {
+    if (!currentPaymentStudentId) return;
+
+    const date = document.getElementById('paymentDate').value;
+    const amountRaw = document.getElementById('paymentAmount').value;
+    const amount = parseAmountInput(amountRaw);
+
+    if (!amount || !date) {
+      alert('تکایە بڕ و بەروار بنوسە.');
+      return;
+    }
+
+    const student = students.find(s => s.id === currentPaymentStudentId);
+    if (!student) return;
+
+    if (!student.payments) student.payments = [];
+    student.payments.push({ amount, date });
+
+    saveStudents();
+    closePaymentModal();
+    renderStudentsTable();
+  }
+
+  function populatePredefinedNames() {
+    const select = document.getElementById('studentNameSelect');
+    const manualInput = document.getElementById('studentName');
+
+    select.innerHTML = '<option value="">ناوی خوێندکار هەڵبژێرە لە لیستەکەوە</option>';
+
+    predefinedNames.forEach(name => {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      select.appendChild(opt);
+    });
+
+    extraNames.forEach(name => {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name + ' (زیادکراو)';
+      select.appendChild(opt);
+    });
+
+    const optManual = document.createElement('option');
+    optManual.value = '__manual__';
+    optManual.textContent = 'ناو نییە لە لیست، دەستکارانە بنوسە';
+    select.appendChild(optManual);
+
+    select.addEventListener('change', () => {
+      if (select.value === '__manual__') {
+        manualInput.style.display = 'block';
+        manualInput.value = '';
+        manualInput.focus();
+      } else {
+        manualInput.style.display = 'none';
+        manualInput.value = select.value || '';
+      }
+    });
+  }
+
+  function addNewNameToList() {
+    const input = document.getElementById('newNameInput');
+    const name = (input.value || '').trim();
+    if (!name) {
+      alert('تکایە ناو بنوسە بۆ زیادکردنەوە بۆ لیستەکە.');
+      return;
+    }
+
+    if (predefinedNames.includes(name) || extraNames.includes(name)) {
+      alert('ئەم ناوە پێشتر لە لیستدا هەیە.');
+      input.value = '';
+      return;
+    }
+
+    extraNames.push(name);
+    saveExtraNames();
+    populatePredefinedNames();
+
+    const select = document.getElementById('studentNameSelect');
+    select.value = name;
+    document.getElementById('studentName').style.display = 'none';
+    input.value = '';
+  }
+
+  function exportStudentsToExcel() {
+    if (!students || students.length === 0) {
+      alert('هیچ داتای خوێندکار بوونی نییە بۆ هەناردن.');
+      return;
+    }
+
+    const headers = [
+      'ناوی خوێندکار',
+      'پۆل',
+      'ناوی خێزان',
+      'ژمارەی تەلەفون',
+      'کۆی گشتی',
+      'پارەی دراو',
+      'ماوە',
+      'ژمارەی قسەتەکان'
+    ];
+
+    const rows = students.map(s => {
+      const total = Number(s.totalFee) || 0;
+      const paid  = calcTotalPaid(s);
+      const remaining = total - paid;
+      return [
+        s.name || '',
+        s.class || '',
+        s.parentName || '',
+        s.phone || '',
+        total,
+        paid,
+        remaining < 0 ? 0 : remaining,
+        s.installments || ''
+      ];
+    });
+
+    let csvContent = '';
+    csvContent += headers.join(',') + '\n';
+    rows.forEach(row => {
+      csvContent += row.join(',') + '\n';
+    });
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'students-data.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // ✅ یەکەم شت: سیستەمی چوونەژوورەوە
+    setupLogin();
+
+    // ✅ دوای چوونەژوورەوە: داتاکان و فۆڕمەکان
+    loadStudents();
+    loadExtraNames();
+    populatePredefinedNames();
+    updateClassFilterOptions();
+    renderStudentsTable();
+    updateInstallmentInfo();
+
+    document.getElementById('studentForm').addEventListener('submit', addStudent);
+    document.getElementById('searchInput').addEventListener('input', renderStudentsTable);
+    document.getElementById('filterStatus').addEventListener('change', renderStudentsTable);
+    document.getElementById('filterClass').addEventListener('change', renderStudentsTable);
+    document.getElementById('paymentAmount').addEventListener('input', updatePaymentRemainingPreview);
+    document.getElementById('btnAddNewName').addEventListener('click', addNewNameToList);
+    document.getElementById('btnCancelPayment').addEventListener('click', closePaymentModal);
+    document.getElementById('btnSavePayment').addEventListener('click', savePayment);
+
+    document.getElementById('studentsTableBody').addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const id = btn.getAttribute('data-id');
+      const action = btn.getAttribute('data-action');
+      if (action === 'add-payment') openPaymentModal(id);
+      if (action === 'delete-student') deleteStudent(id);
+    });
+
+    document.getElementById('totalFee').addEventListener('input', updateInstallmentInfo);
+    document.getElementById('installments').addEventListener('input', updateInstallmentInfo);
+
+    document.getElementById('btnExportExcel').addEventListener('click', exportStudentsToExcel);
+    document.getElementById('btnPrintStudents').addEventListener('click', () => {
+      window.print();
+    });
+
+    // ✅ ربط فلاتر الكورتە بفلاتر الجدول
+    const summarySearch = document.getElementById('summarySearchInput');
+    const summaryClass = document.getElementById('summaryClassFilter');
+
+    summarySearch.addEventListener('input', (e) => {
+      document.getElementById('searchInput').value = e.target.value;
+      renderStudentsTable();
+    });
+
+    summaryClass.addEventListener('change', (e) => {
+      document.getElementById('filterClass').value = e.target.value;
+      renderStudentsTable();
+    });
+  });
+</script>
+
+</body>
+</html>
